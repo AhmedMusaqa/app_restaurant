@@ -18,10 +18,11 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text("Settings & Privacy",
-            style: TextStyle(color: Colors.white)),
+        title: const Text("الإعدادات",
+            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Container(
@@ -36,26 +37,18 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
+          padding: const EdgeInsets.fromLTRB(20, 110, 20, 20),
+          physics: const BouncingScrollPhysics(),
           children: [
-            _settingsButton(context, "Account Settings",
-                const AccountSettingsScreen()),
-            _settingsButton(context, "Restaurant Settings",
-                const RestaurantSettingsScreen()),
-            _settingsButton(context, "Notification Settings",
-                const NotificationSettingsScreen()),
-            _settingsButton(context, "Language",
-                const LanguageScreen()),
-            _settingsButton(context, "Earnings & Financial Reports",
-                const EarningsOverviewScreen()),
-            _settingsButton(context, "Offers & Discounts Settings",
-                const OffersScreen()),
-            _settingsButton(context, "Security & Privacy",
-                const SecurityScreen()),
-            _settingsButton(context, "Support",
-                const SupportScreen()),
-            _settingsButton(context, "About App",
-                const AboutScreen()),
+            _settingsButton(context, "إعدادات الحساب", Icons.person_outline, const AccountSettingsScreen()),
+            _settingsButton(context, "إعدادات المطعم", Icons.restaurant_menu, const RestaurantSettingsScreen()),
+            _settingsButton(context, "إعدادات الإشعارات", Icons.notifications_none, const NotificationSettingsScreen()),
+            _settingsButton(context, "اللغة", Icons.language, const LanguageScreen()),
+            _settingsButton(context, "التقارير المالية", Icons.attach_money, const EarningsOverviewScreen()),
+            _settingsButton(context, "العروض والخصومات", Icons.local_offer_outlined, const OffersScreen()),
+            _settingsButton(context, "الأمان والخصوصية", Icons.security, const SecurityScreen()),
+            _settingsButton(context, "الدعم الفني", Icons.headset_mic_outlined, const SupportScreen()),
+            _settingsButton(context, "عن التطبيق", Icons.info_outline, const AboutScreen()),
           ],
         ),
       ),
@@ -63,16 +56,18 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget _settingsButton(
-      BuildContext context, String title, Widget page) {
+      BuildContext context, String title, IconData icon, Widget page) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.fieldBackground,
-          padding: const EdgeInsets.symmetric(vertical: 18),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(15),
+            side: const BorderSide(color: Colors.white10),
           ),
+          elevation: 0,
         ),
         onPressed: () {
           Navigator.push(
@@ -80,9 +75,18 @@ class SettingsScreen extends StatelessWidget {
             MaterialPageRoute(builder: (_) => page),
           );
         },
-        child: Text(
-          title,
-          style: const TextStyle(color: Colors.white, fontSize: 16),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.primaryBlue, size: 24),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16),
+          ],
         ),
       ),
     );

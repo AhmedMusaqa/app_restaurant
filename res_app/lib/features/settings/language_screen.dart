@@ -16,7 +16,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Language",
+      title: "اللغة",
       child: SingleChildScrollView(
         child: Column(
           children: [
@@ -25,7 +25,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               value: "English",
               groupValue: selectedLanguage,
               activeColor: AppColors.primaryBlue,
-              title: const Text("English",
+              title: const Text("الإنجليزية",
                   style: TextStyle(color: Colors.white)),
               onChanged: (v) => setState(() => selectedLanguage = v!),
             ),
@@ -33,14 +33,14 @@ class _LanguageScreenState extends State<LanguageScreen> {
               value: "Arabic",
               groupValue: selectedLanguage,
               activeColor: AppColors.primaryBlue,
-              title: const Text("Arabic",
+              title: const Text("العربية",
                   style: TextStyle(color: Colors.white)),
               onChanged: (v) => setState(() => selectedLanguage = v!),
             ),
             const SizedBox(height: 20),
             ListTile(
               title: const Text(
-                "RTL / LTR",
+                "من اليمين لليسار (RTL)",
                 style: TextStyle(color: Colors.white),
               ),
               trailing: Switch(
@@ -66,13 +66,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          "Language applied: $selectedLanguage, RTL: $isRTL",
+                          "تم تطبيق اللغة: $selectedLanguage",
                         ),
                       ),
                     );
                   },
                   child: const Text(
-                    "Apply",
+                    "تطبيق",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                 ),

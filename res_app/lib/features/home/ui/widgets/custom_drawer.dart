@@ -62,9 +62,14 @@ class CustomDrawer extends StatelessWidget {
                     Get.toNamed(AppRoutes.earningsOverview);
                   }),
 
+                  _drawerItem(Icons.info_outline, "معلومات المطعم", () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.restaurantInfo);
+                  }),
+
                   _drawerItem(Icons.settings_outlined, "الإعدادات", () {
                     Get.back();
-                    Get.toNamed(AppRoutes.accountOverview);
+                    Get.toNamed(AppRoutes.settings);
                   }),
 
                   const SizedBox(height: 20),

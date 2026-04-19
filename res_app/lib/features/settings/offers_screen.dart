@@ -15,17 +15,17 @@ class _OffersScreenState extends State<OffersScreen> {
   String? selectedDuration;
 
   final List<String> durations = [
-    "1 Day",
-    "3 Days",
-    "1 Week",
-    "2 Weeks",
-    "1 Month"
+    "يوم واحد",
+    "3 أيام",
+    "أسبوع واحد",
+    "أسبوعين",
+    "شهر واحد"
   ];
 
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Offers & Discounts",
+      title: "العروض والخصومات",
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
@@ -34,7 +34,7 @@ class _OffersScreenState extends State<OffersScreen> {
               SwitchListTile(
                 value: enableAutoOffers,
                 activeColor: AppColors.primaryBlue,
-                title: const Text("Enable Auto Offers",
+                title: const Text("تفعيل العروض التلقائية",
                     style: TextStyle(color: Colors.white)),
                 onChanged: (v) => setState(() => enableAutoOffers = v),
               ),
@@ -45,7 +45,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: "Default Discount Percentage",
+                    hintText: "نسبة الخصم الافتراضية",
                     hintStyle: TextStyle(color: AppColors.textGray),
                     filled: true,
                     fillColor: AppColors.fieldBackground,
@@ -65,7 +65,7 @@ class _OffersScreenState extends State<OffersScreen> {
                       .toList(),
                   dropdownColor: AppColors.backgroundBottom,
                   decoration: InputDecoration(
-                    hintText: "Offers Duration",
+                    hintText: "مدة العروض",
                     hintStyle: TextStyle(color: AppColors.textGray),
                     filled: true,
                     fillColor: AppColors.fieldBackground,
@@ -84,7 +84,7 @@ class _OffersScreenState extends State<OffersScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            "Settings saved: ${discountController.text}% for $selectedDuration",
+                            "تم حفظ الإعدادات: ${discountController.text}% لمدة $selectedDuration",
                           ),
                         ),
                       );
@@ -96,7 +96,7 @@ class _OffersScreenState extends State<OffersScreen> {
                           borderRadius: BorderRadius.circular(12)),
                     ),
                     child: const Text(
-                      "Save",
+                      "حفظ",
                       style: TextStyle(fontSize: 16, color: Colors.white),
                     ),
                   ),

@@ -8,17 +8,17 @@ class EarningsOverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Earnings & Reports",
+      title: "التقارير المالية",
       child: SingleChildScrollView(
         child: Column(
           children: [
             const SizedBox(height: 10),
-            _infoCard("Total Revenue", "\$12,450"),
-            _infoCard("Total Commission Deducted", "\$1,250"),
-            _infoCard("Net Profit", "\$11,200"),
-            _infoCard("Today's Earnings", "\$450"),
-            _infoCard("This Week's Earnings", "\$2,800"),
-            _infoCard("This Month's Earnings", "\$4,200"),
+            _infoCard("إجمالي الإيرادات", "\$12,450"),
+            _infoCard("إجمالي العمولة المخصومة", "\$1,250"),
+            _infoCard("صافي الربح", "\$11,200"),
+            _infoCard("أرباح اليوم", "\$450"),
+            _infoCard("أرباح هذا الأسبوع", "\$2,800"),
+            _infoCard("أرباح هذا الشهر", "\$4,200"),
           ],
         ),
       ),

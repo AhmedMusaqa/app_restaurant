@@ -15,12 +15,12 @@ class _RestaurantSettingsScreenState
 
   bool isOpen = true;
   List<String> selectedDays = [];
-  String preparationTime = "15 min";
+  String preparationTime = "15 دقيقة";
 
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Restaurant Settings",
+      title: "إعدادات المطعم",
       child: SingleChildScrollView(
         child: Column(
           children: [
@@ -29,7 +29,7 @@ class _RestaurantSettingsScreenState
             SwitchListTile(
               value: isOpen,
               activeColor: AppColors.primaryBlue,
-              title: const Text("Restaurant Open",
+              title: const Text("المطعم مفتوح حالياً",
                   style: TextStyle(color: Colors.white)),
               onChanged: (v) => setState(() => isOpen = v),
             ),
@@ -38,7 +38,7 @@ class _RestaurantSettingsScreenState
 
             /// Opening Hours
             CustomSettingsTile(
-              title: "Opening Hours",
+              title: "ساعات العمل",
               onTap: () {
                 Navigator.push(
                   context,
@@ -56,14 +56,14 @@ class _RestaurantSettingsScreenState
             _preparationDropdown(),
 
             /// Minimum Order
-            _numberField("Minimum Order"),
+            _numberField("الحد الأدنى للطلب"),
 
             /// Delivery Fee
-            _numberField("Delivery Fee"),
+            _numberField("رسوم التوصيل"),
 
             /// Delivery Radius (Navigate to Map)
             CustomSettingsTile(
-              title: "Delivery Radius",
+              title: "نطاق التوصيل",
               onTap: () {
                 Navigator.push(
                   context,
@@ -85,7 +85,7 @@ class _RestaurantSettingsScreenState
 
   Widget _workingDaysSelector() {
     final days = [
-      "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"
+      "السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"
     ];
 
     return Column(
@@ -93,7 +93,7 @@ class _RestaurantSettingsScreenState
       children: [
         const Align(
           alignment: Alignment.centerLeft,
-          child: Text("Working Days",
+          child: Text("أيام العمل",
               style: TextStyle(color: Colors.white)),
         ),
         const SizedBox(height: 10),
@@ -130,14 +130,14 @@ class _RestaurantSettingsScreenState
   ============================== */
 
   Widget _preparationDropdown() {
-    final options = ["10 min", "15 min", "20 min", "30 min"];
+    final options = ["10 دقائق", "15 دقيقة", "20 دقيقة", "30 دقيقة"];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Align(
           alignment: Alignment.centerLeft,
-          child: Text("Default Preparation Time",
+          child: Text("وقت التحضير الافتراضي",
               style: TextStyle(color: Colors.white)),
         ),
         const SizedBox(height: 8),
@@ -203,12 +203,12 @@ class OpeningHoursScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Opening Hours",
+      title: "ساعات العمل",
       child: Column(
         children: [
-          _timeTile("Opening Time"),
+          _timeTile("وقت الافتتاح"),
           const SizedBox(height: 15),
-          _timeTile("Closing Time"),
+          _timeTile("وقت الإغلاق"),
         ],
       ),
     );
@@ -238,7 +238,7 @@ class _DeliveryAreaScreenState extends State<DeliveryAreaScreen> {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Delivery Area",
+      title: "منطقة التوصيل",
       child: Column(
         children: [
 
@@ -252,7 +252,7 @@ class _DeliveryAreaScreenState extends State<DeliveryAreaScreen> {
             ),
             child: const Center(
               child: Text(
-                "Map View",
+                "عرض الخريطة",
                 style: TextStyle(color: Colors.white54),
               ),
             ),
@@ -261,7 +261,7 @@ class _DeliveryAreaScreenState extends State<DeliveryAreaScreen> {
           const SizedBox(height: 20),
 
           Text(
-            "Radius: ${radius.toStringAsFixed(0)} KM",
+            "النطاق: ${radius.toStringAsFixed(0)} كم",
             style: const TextStyle(color: Colors.white),
           ),
 

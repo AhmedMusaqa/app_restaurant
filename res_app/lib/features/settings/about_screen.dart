@@ -8,7 +8,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "About App",
+      title: "عن التطبيق",
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -24,16 +24,16 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               ListTile(
-                title: const Text("App Version",
+                title: const Text("إصدار التطبيق",
                     style: TextStyle(color: Colors.white)),
                 subtitle: const Text("1.0.0",
                     style: TextStyle(color: Colors.white70)),
               ),
               const Divider(color: Colors.white24),
               ListTile(
-                title: const Text("Company Info",
+                title: const Text("معلومات الشركة",
                     style: TextStyle(color: Colors.white)),
-                subtitle: const Text("Restaurant Graduation Project",
+                subtitle: const Text("مشروع تخرج إدارة المطعم",
                     style: TextStyle(color: Colors.white70)),
               ),
               const Divider(color: Colors.white24),
@@ -42,7 +42,7 @@ class AboutScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Checking for updates...")),
+                      const SnackBar(content: Text("جاري التحقق من التحديثات...")),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -52,7 +52,7 @@ class AboutScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text(
-                    "Check for Updates",
+                    "التحقق من التحديثات",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                 ),

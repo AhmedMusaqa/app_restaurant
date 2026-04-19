@@ -8,17 +8,17 @@ class AccountSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _baseLayout(
       context,
-      "Account Overview",
+      "الإعدادات العامة للحساب",
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _InfoTile(label: "Restaurant Name", value: "My Restaurant"),
-          const _InfoTile(label: "Email", value: "restaurant@email.com"),
-          const _InfoTile(label: "Phone", value: "+967 77 000 0000"),
+          const _InfoTile(label: "اسم المطعم", value: "مطعم النخبة"),
+          const _InfoTile(label: "البريد الإلكتروني", value: "restaurant@email.com"),
+          const _InfoTile(label: "رقم الجوال", value: "+967 77 000 0000"),
           const SizedBox(height: 20),
 
           _CustomTile(
-            title: "Edit Account Info",
+            title: "تعديل بيانات الحساب",
             onTap: () {
               Navigator.push(
                 context,
@@ -30,7 +30,7 @@ class AccountSettingsScreen extends StatelessWidget {
           ),
 
           _CustomTile(
-            title: "Change Password",
+            title: "تغيير كلمة المرور",
             onTap: () {
               Navigator.push(
                 context,
@@ -42,7 +42,7 @@ class AccountSettingsScreen extends StatelessWidget {
           ),
 
           _CustomTile(
-            title: "Delete Account",
+            title: "حذف الحساب",
             isDanger: true,
             onTap: () {
               Navigator.push(
@@ -70,14 +70,14 @@ class EditAccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _baseLayout(
       context,
-      "Edit Account Info",
+      "تعديل بيانات الحساب",
       Column(
         children: [
-          _customField("Restaurant Name"),
-          _customField("Email"),
-          _customField("Phone Number"),
+          _customField("اسم المطعم"),
+          _customField("البريد الإلكتروني"),
+          _customField("رقم الجوال"),
           const SizedBox(height: 20),
-          _primaryButton("Save"),
+          _primaryButton("حفظ التعديلات"),
         ],
       ),
     );
@@ -95,14 +95,14 @@ class ChangePasswordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _baseLayout(
       context,
-      "Change Password",
+      "تغيير كلمة المرور",
       Column(
         children: [
-          _customField("Current Password", obscure: true),
-          _customField("New Password", obscure: true),
-          _customField("Confirm Password", obscure: true),
+          _customField("كلمة المرور الحالية", obscure: true),
+          _customField("كلمة المرور الجديدة", obscure: true),
+          _customField("تأكيد كلمة المرور", obscure: true),
           const SizedBox(height: 20),
-          _primaryButton("Save"),
+          _primaryButton("حفظ التعديلات"),
         ],
       ),
     );
@@ -120,21 +120,21 @@ class DeleteAccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _baseLayout(
       context,
-      "Delete Account",
+      "حذف الحساب",
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            "Warning: This action cannot be undone!",
+            "تحذير: لا يمكن التراجع عن هذا الإجراء!",
             style: TextStyle(
               color: Colors.redAccent,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 20),
-          _customField("Enter Password", obscure: true),
+          _customField("أدخل كلمة المرور", obscure: true),
           const SizedBox(height: 20),
-          _dangerButton("Delete Account"),
+          _dangerButton("حذف الحساب بشكل نهائي"),
         ],
       ),
     );

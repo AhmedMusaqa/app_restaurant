@@ -21,15 +21,15 @@ class _NotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Notification Settings",
+      title: "إعدادات الإشعارات",
       child: SingleChildScrollView(
         child: Column(
           children: [
 
             /// Orders Notifications
-            _sectionTitle("Orders"),
+            _sectionTitle("الطلبات"),
             _buildSwitch(
-              "New Orders",
+              "الطلبات الجديدة",
               newOrders,
                   (v) => setState(() => newOrders = v),
             ),
@@ -37,9 +37,9 @@ class _NotificationSettingsScreenState
             const SizedBox(height: 15),
 
             /// Marketing Notifications
-            _sectionTitle("Marketing"),
+            _sectionTitle("التسويق"),
             _buildSwitch(
-              "Promotions",
+              "العروض الترويجية",
               promotions,
                   (v) => setState(() => promotions = v),
             ),
@@ -47,9 +47,9 @@ class _NotificationSettingsScreenState
             const SizedBox(height: 15),
 
             /// System Notifications
-            _sectionTitle("System"),
+            _sectionTitle("النظام"),
             _buildSwitch(
-              "System Alerts",
+              "تنبيهات النظام",
               systemAlerts,
                   (v) => setState(() => systemAlerts = v),
             ),
@@ -57,9 +57,9 @@ class _NotificationSettingsScreenState
             const SizedBox(height: 15),
 
             /// Sound Toggle
-            _sectionTitle("Sound"),
+            _sectionTitle("الصوت"),
             _buildSwitch(
-              "Notification Sound",
+              "صوت الإشعارات",
               soundEnabled,
                   (v) => setState(() => soundEnabled = v),
             ),

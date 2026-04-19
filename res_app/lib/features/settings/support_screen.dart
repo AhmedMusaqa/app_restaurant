@@ -11,7 +11,7 @@ class SupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Support",
+      title: "الدعم الفني",
       child: Column(
         children: [
           // _customTile(
@@ -23,7 +23,7 @@ class SupportScreen extends StatelessWidget {
           // ),
           _customTile(
             context,
-            title: "Contact Support",
+            title: "تواصل مع الدعم",
             onTap: () {
               Navigator.pushNamed(context, AppRoutes.contactSupport);
             },

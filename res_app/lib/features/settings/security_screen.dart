@@ -22,7 +22,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
   @override
   Widget build(BuildContext context) {
     return SettingsBaseLayout(
-      title: "Security",
+      title: "الأمان",
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -32,13 +32,13 @@ class _SecurityScreenState extends State<SecurityScreen> {
               SwitchListTile(
                 value: twoFactor,
                 activeColor: AppColors.primaryBlue,
-                title: const Text("Enable Two-Factor Authentication",
+                title: const Text("تفعيل المصادقة الثنائية",
                     style: TextStyle(color: Colors.white)),
                 onChanged: (v) => setState(() => twoFactor = v),
               ),
               const SizedBox(height: 20),
               const Text(
-                "Active Sessions",
+                "الجلسات النشطة",
                 style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.bold),
               ),
@@ -64,7 +64,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                             activeSessions.removeAt(index);
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Session logged out")),
+                            const SnackBar(content: Text("تم تسجيل الخروج من الجلسة")),
                           );
                         },
                       ),
@@ -81,7 +81,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       activeSessions.clear();
                     });
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Logged out from all sessions")),
+                      const SnackBar(content: Text("تم تسجيل الخروج من جميع الجلسات")),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -91,7 +91,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text(
-                    "Logout from all sessions",
+                    "تسجيل الخروج من جميع الجلسات",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                 ),
