@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:res_app/core/constants/app_colors.dart';
 import 'package:res_app/core/routes/app_routes.dart';
+import 'package:res_app/features/profile/logic/profile_cubit.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -21,6 +21,9 @@ class CustomDrawer extends StatelessWidget {
         child: Column(
           children: [
             _buildHeader(),
+            const Divider(color: Colors.white12),
+            _buildStatusToggle(context),
+            const Divider(color: Colors.white12),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.zero,
@@ -33,6 +36,11 @@ class CustomDrawer extends StatelessWidget {
                   _drawerItem(Icons.restaurant_menu, "إدارة المنيو", () {
                     Get.back();
                     Get.toNamed(AppRoutes.menu);
+                  }),
+
+                  _drawerItem(Icons.category_outlined, "إدارة الأصناف", () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.categories);
                   }),
 
                   _drawerItem(Icons.shopping_cart, "إدارة الطلبات", () {
@@ -116,5 +124,61 @@ class CustomDrawer extends StatelessWidget {
 
   void _handleLogout() {
     Get.offAllNamed(AppRoutes.login);
+  }
+
+  Widget _buildStatusToggle(BuildContext context) {
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        if (state is ProfileLoaded) {
+          final bool isOpen = state.user.restaurantStatus == 'open';
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isOpen 
+                  ? Colors.green.withOpacity(0.1) 
+                  : Colors.redAccent.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isOpen ? Colors.green.withOpacity(0.3) : Colors.redAccent.withOpacity(0.3),
+              ),
+            ),
+            child: SwitchListTile(
+              title: Text(
+                isOpen ? "حالة المطعم: مفتوح" : "حالة المطعم: مغلق",
+                style: TextStyle(
+                  color: isOpen ? Colors.greenAccent : Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(
+                isOpen ? "المطعم يظهر للعملاء الآن" : "المطعم مختفي من تطبيق العملاء",
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              value: isOpen,
+              activeColor: Colors.greenAccent,
+              activeTrackColor: Colors.green.withOpacity(0.5),
+              inactiveThumbColor: Colors.redAccent,
+              inactiveTrackColor: Colors.red.withOpacity(0.5),
+              onChanged: (bool value) async {
+                try {
+                  await context.read<ProfileCubit>().toggleStatus();
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("فشل تحديث الحالة: $e"),
+                        backgroundColor: Colors.redAccent,
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
   }
 }

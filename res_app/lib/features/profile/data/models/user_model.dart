@@ -76,6 +76,7 @@ class UserModel {
   final String phone;
   final String? restaurantName;
   final String? logoUrl;
+  final String? restaurantStatus; // 'open' or 'closed'
 
   UserModel({
     required this.name,
@@ -83,15 +84,20 @@ class UserModel {
     required this.phone,
     this.restaurantName,
     this.logoUrl,
+    this.restaurantStatus,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    // Backend ProfileController returns nested 'restaurant' object
+    final restaurant = json['restaurant'] as Map<String, dynamic>?;
+
     return UserModel(
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       phone: json['phone'] ?? '',
-      restaurantName: json['restaurant_name'],
-      logoUrl: json['logo_url'],
+      restaurantName: restaurant != null ? restaurant['name'] : json['restaurant_name'],
+      logoUrl: restaurant != null ? restaurant['logo'] : json['logo_url'],
+      restaurantStatus: restaurant != null ? restaurant['status'] : null,
     );
   }
 
@@ -102,6 +108,7 @@ class UserModel {
       'phone': phone,
       'restaurant_name': restaurantName,
       'logo_url': logoUrl,
+      'restaurant_status': restaurantStatus,
     };
   }
 
@@ -111,6 +118,7 @@ class UserModel {
     String? phone,
     String? restaurantName,
     String? logoUrl,
+    String? restaurantStatus,
   }) {
     return UserModel(
       name: name ?? this.name,
@@ -118,6 +126,7 @@ class UserModel {
       phone: phone ?? this.phone,
       restaurantName: restaurantName ?? this.restaurantName,
       logoUrl: logoUrl ?? this.logoUrl,
+      restaurantStatus: restaurantStatus ?? this.restaurantStatus,
     );
   }
 }

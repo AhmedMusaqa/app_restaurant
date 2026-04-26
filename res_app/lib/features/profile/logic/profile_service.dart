@@ -175,5 +175,32 @@ class ProfileService {
       print("❌ الرد (إن وجد): ${e.response?.data}");
       rethrow;
     }
+  Future<UserModel> toggleRestaurantStatus() async {
+    final token = box.read('token');
+    print("🚀 جاري الاتصال بـ: ${Endpoints.toggleRestaurantStatus}");
+
+    try {
+      final response = await _dio.patch(
+        Endpoints.toggleRestaurantStatus,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+
+      print("✅ رد السيرفر للتبديل: ${response.data}");
+
+      if (response.data != null && response.data['status'] == true) {
+        return UserModel.fromJson(response.data['data']);
+      } else {
+        throw Exception(response.data['message'] ?? "خطأ في تبديل الحالة");
+      }
+    } on DioException catch (e) {
+      print("❌ نوع خطأ Dio: ${e.type}");
+      rethrow;
+    }
   }
 }

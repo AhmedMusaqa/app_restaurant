@@ -121,14 +121,20 @@ import 'package:res_app/features/auth/ui/login_screen.dart';
 import 'package:res_app/features/profile/ui/profile_screen.dart';
 import 'package:res_app/features/profile/ui/edit_profile_screen.dart';
 import 'package:res_app/features/profile/data/models/user_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:res_app/features/menu/ui/menu_management_screen.dart';
 import 'package:res_app/features/menu/ui/customization_management_screen.dart';
 import 'package:res_app/features/menu/ui/add_edit_option_screen.dart';
+import 'package:res_app/features/menu/ui/add_edit_meal_screen.dart';
+import 'package:res_app/features/menu/logic/menu_cubit.dart';
+import 'package:res_app/features/menu/data/menu_service.dart';
+import 'package:res_app/features/menu/data/models/meal_model.dart';
 import 'package:res_app/features/orders/ui/orders_dashboard_screen.dart';
 import 'package:res_app/features/orders/ui/order_details_screen.dart';
 import 'package:res_app/features/orders/ui/order_history_screen.dart';
 import 'package:res_app/features/orders/ui/scheduled_orders_screen.dart';
 import 'package:res_app/features/reviews/ui/reviews_list_screen.dart';
+import 'package:res_app/features/menu/ui/category_management_screen.dart';
 
 class AppRoutes {
   // Auth & Home
@@ -142,9 +148,11 @@ class AppRoutes {
   static const String editProfile = '/edit-profile';
 
   // Menu Features
-  static const String menu = '/menu';
+  static const String menu          = '/menu';
   static const String customization = '/customization';
   static const String addEditOption = '/add-edit-option';
+  static const String addMeal       = '/add-meal';
+  static const String editMeal      = '/edit-meal';
 
   // Orders Features
   static const String ordersDashboard = '/orders-dashboard';
@@ -163,6 +171,9 @@ class AppRoutes {
   //reviews
   static const String reviews = '/reviews';
 
+  // Categories
+  static const String categories = '/categories';
+
   // New settings & info
   static const String settings = '/settings';
   static const String restaurantInfo = '/restaurant-info';
@@ -180,13 +191,21 @@ class AppRoutes {
           return EditProfileScreen(user: user);
         },
 
-        // Menu
+        // Menu — MenuCubit is provided here so both the list AND the
+        // add/edit screen share the same cubit instance
         menu: (context) => const MenuManagementScreen(),
         customization: (context) {
           final mealName = ModalRoute.of(context)!.settings.arguments as String;
           return CustomizationManagementScreen(mealName: mealName);
         },
         addEditOption: (context) => const AddEditOptionScreen(),
+        // Add Meal — reuses the parent cubit via context.read inside the screen
+        addMeal: (context) => const AddEditMealScreen(),
+        // Edit Meal — pass a MealModel as the route argument
+        editMeal: (context) {
+          final meal = ModalRoute.of(context)!.settings.arguments as MealModel?;
+          return AddEditMealScreen(meal: meal);
+        },
 
         // Orders
         ordersDashboard: (context) => const OrdersDashboardScreen(),
@@ -209,5 +228,8 @@ class AppRoutes {
         restaurantInfo: (context) => const res_info.RestaurantInfoScreen(),
 
         reviews: (context) => const ReviewsListScreen(),
+
+        // Categories
+        categories: (context) => const CategoryManagementScreen(),
       };
 }

@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:res_app/features/menu/data/menu_service.dart';
 import 'package:res_app/features/menu/data/models/meal_model.dart';
 
-// --- States ---
+// ─────────────────────────────── States ────────────────────────────────────
+
 abstract class MenuState {}
 
 class MenuInitial extends MenuState {}
@@ -20,69 +23,141 @@ class MenuError extends MenuState {
   MenuError(this.message);
 }
 
-// --- Cubit ---
+class MenuSuccess extends MenuState {}
+
+class MenuActionLoading extends MenuState {
+  final List<MealModel> meals; // keep previous list visible during action
+  MenuActionLoading(this.meals);
+}
+
+// ─────────────────────────────── Cubit ─────────────────────────────────────
+
 class MenuCubit extends Cubit<MenuState> {
-  // In a real app, you would inject your MenuRepository here
-  // final MenuRepository _repository;
-  // MenuCubit(this._repository) : super(MenuInitial());
+  final MenuService _service;
 
-  MenuCubit() : super(MenuInitial());
+  MenuCubit(this._service) : super(MenuInitial());
 
-  // List to hold data locally for UI updates
   List<MealModel> _allMeals = [];
 
-  /// Fetches all meals from the server
-  void fetchMenu() async {
+  // ─────────────────────── Fetch ───────────────────────────────────────────
+  Future<void> fetchMenu({int? categoryId}) async {
     emit(MenuLoading());
     try {
-      // Simulate API Delay
-      await Future.delayed(const Duration(seconds: 1));
-
-      // This is dummy data. Once you have your API ready,
-      // replace this with: _allMeals = await _repository.getMeals();
-      _allMeals = [
-        MealModel(
-          id: "1",
-          name: "Grilled Chicken Burger",
-          price: 12.50,
-          isAvailable: true,
-          imageUrl: null,
-        ),
-        MealModel(
-          id: "2",
-          name: "Veggie Pasta",
-          price: 10.00,
-          isAvailable: false,
-          imageUrl: null,
-        ),
-      ];
-
-      if (_allMeals.isEmpty) {
-        emit(MenuEmpty());
-      } else {
-        emit(MenuLoaded(_allMeals));
-      }
+      _allMeals = await _service.getMeals(categoryId: categoryId);
+      _emitMeals();
     } catch (e) {
-      emit(MenuError("Failed to load menu items. Please try again."));
+      emit(MenuError('فشل تحميل قائمة الوجبات. تحقق من اتصالك.'));
     }
   }
 
-  /// Toggles the availability of a specific meal
-  void toggleAvailability(String mealId, bool currentStatus) async {
+  // ─────────────────────── Create ──────────────────────────────────────────
+  Future<bool> addMeal({
+    required String name,
+    required String description,
+    required double price,
+    double? discountPrice,
+    required int categoryId,
+    File? imageFile,
+  }) async {
+    final prevMeals = List<MealModel>.from(_allMeals);
+    emit(MenuActionLoading(prevMeals));
     try {
-      // 1. Update the state locally for an instant UI feel (Optimistic Update)
-      final index = _allMeals.indexWhere((m) => m.id == mealId);
-      if (index != -1) {
-        _allMeals[index] = _allMeals[index].copyWith(isAvailable: currentStatus);
-        emit(MenuLoaded(List.from(_allMeals)));
-      }
-
-      // 2. Call the API in the background
-      // await _repository.updateMealStatus(mealId, currentStatus);
-
+      final newMeal = await _service.createMeal(
+        name:             name,
+        description:      description,
+        price:            price,
+        discountPrice:    discountPrice,
+        mealCategoryId:   categoryId,
+        imageFile:        imageFile,
+      );
+      _allMeals.insert(0, newMeal);
+      // Re-fetch to ensure sync (e.g. if back-end transforms data)
+      await fetchMenu();
+      emit(MenuSuccess());
+      return true;
     } catch (e) {
-      // If the API fails, you could revert the change and show an error
-      emit(MenuError("Could not update status on the server."));
+      emit(MenuError(e.toString()));
+      return false;
+    }
+  }
+
+  // ─────────────────────── Update ──────────────────────────────────────────
+  Future<bool> updateMeal({
+    required dynamic id,
+    required String name,
+    required String description,
+    required double price,
+    double? discountPrice,
+    required int categoryId,
+    File? imageFile,
+  }) async {
+    final prevMeals = List<MealModel>.from(_allMeals);
+    emit(MenuActionLoading(prevMeals));
+    try {
+      final updated = await _service.updateMeal(
+        id:             id,
+        name:           name,
+        description:    description,
+        price:          price,
+        discountPrice:  discountPrice,
+        mealCategoryId: categoryId,
+        imageFile:      imageFile,
+      );
+      final idx = _allMeals.indexWhere((m) => m.id.toString() == id.toString());
+      if (idx != -1) _allMeals[idx] = updated;
+      
+      await fetchMenu();
+      emit(MenuSuccess());
+      return true;
+    } catch (e) {
+      emit(MenuError(e.toString()));
+      return false;
+    }
+  }
+
+  // ─────────────────── Toggle availability ─────────────────────────────────
+  Future<void> toggleAvailability(dynamic mealId, bool currentStatus) async {
+    // 1. Optimistic UI update
+    final idx = _allMeals.indexWhere((m) => m.id.toString() == mealId.toString());
+    if (idx != -1) {
+      _allMeals[idx] = _allMeals[idx].copyWith(isAvailable: currentStatus);
+      _emitMeals();
+    }
+
+    // 2. Sync with server — revert on failure
+    try {
+      await _service.toggleAvailability(mealId);
+    } catch (_) {
+      // Revert
+      if (idx != -1) {
+        _allMeals[idx] = _allMeals[idx].copyWith(isAvailable: !currentStatus);
+        _emitMeals();
+      }
+      emit(MenuError('تعذّر تحديث الحالة على الخادم.'));
+    }
+  }
+
+  // ─────────────────────── Delete ──────────────────────────────────────────
+  Future<void> deleteMeal(dynamic id) async {
+    final prevLenth = _allMeals.length;
+    _allMeals.removeWhere((m) => m.id.toString() == id.toString());
+    _emitMeals();
+
+    try {
+      await _service.deleteMeal(id);
+    } catch (_) {
+      // Restore deleted meal by re-fetching if optimistic delete failed
+      if (_allMeals.length != prevLenth) fetchMenu();
+      emit(MenuError('تعذّر حذف الوجبة. حاول مجدداً.'));
+    }
+  }
+
+  // ─────────────────────── Helper ──────────────────────────────────────────
+  void _emitMeals() {
+    if (_allMeals.isEmpty) {
+      emit(MenuEmpty());
+    } else {
+      emit(MenuLoaded(List.from(_allMeals)));
     }
   }
 }
