@@ -10,16 +10,19 @@ class ProfileService {
   final box = GetStorage();
 
   ProfileService() {
-    _dio = Dio(BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
-    ));
+    _dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+      ),
+    );
 
     // تجاوز فحص شهادة الأمان لروابط Cloudflare
     _dio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         final client = HttpClient();
-        client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+        client.badCertificateCallback =
+            (X509Certificate cert, String host, int port) => true;
         return client;
       },
     );
@@ -27,11 +30,11 @@ class ProfileService {
 
   Future<UserModel> getProfile() async {
     final token = box.read('token');
-    print("🚀 جاري الاتصال بـ: ${Endpoints.getprofile}");
+    print("🚀 جاري الاتصال بـ: ${Endpoints.getProfile}");
 
     try {
       final response = await _dio.get(
-        Endpoints.getprofile,
+        Endpoints.getProfile,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -39,7 +42,7 @@ class ProfileService {
             'Content-Type': 'application/json',
           },
           // هذه تجبر Dio على إعطائنا الرد حتى لو كان هناك خطأ من السيرفر
-          validateStatus: (status) => status! < 500, 
+          validateStatus: (status) => status! < 500,
         ),
       );
 

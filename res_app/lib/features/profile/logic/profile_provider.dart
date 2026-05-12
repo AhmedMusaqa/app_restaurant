@@ -10,6 +10,6 @@ final profileProvider = FutureProvider<UserModel>((ref) async {
     name: "John's Bistro",
     email: "owner@bistro.com",
     phone: "+1 234 567 890",
-    profileImage: null,
+    logoUrl: null,
   );
 });

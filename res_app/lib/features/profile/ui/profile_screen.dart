@@ -43,16 +43,15 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
             child: Column(
               children: [
-                _buildAvatar(user.profileImage),
+                _buildAvatar(user.logoUrl),
                 const SizedBox(height: 30),
                 _buildProfileCard(Icons.person, 'الاسم الشخصي', user.name),
                 _buildProfileCard(Icons.email, 'البريد الإلكتروني', user.email),
                 _buildProfileCard(Icons.phone, 'رقم الهاتف', user.phone),
                 
                 // عرض اسم المطعم إذا وجد
-// عرض اسم المطعم إذا وجد
-if (user.restaurant != null)
-  _buildProfileCard(Icons.store, 'اسم المطعم', user.restaurant?.name ?? 'لا يوجد اسم'),
+                if (user.restaurantName != null)
+                  _buildProfileCard(Icons.store, 'اسم المطعم', user.restaurantName!),
 
                 const Spacer(),
                 _buildEditButton(context, user),

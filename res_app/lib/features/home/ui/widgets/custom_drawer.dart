@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:res_app/core/constants/app_colors.dart';
 import 'package:res_app/core/routes/app_routes.dart';
+import 'package:res_app/features/menu/ui/widgets/category_management_dialog.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -33,6 +34,11 @@ class CustomDrawer extends StatelessWidget {
                   _drawerItem(Icons.restaurant_menu, "إدارة المنيو", () {
                     Get.back();
                     Get.toNamed(AppRoutes.menu);
+                  }),
+
+                  _drawerItem(Icons.category_outlined, "إدارة الأصناف", () {
+                    Get.back();
+                    _showCategoryManagement(Get.context!);
                   }),
 
                   _drawerItem(Icons.shopping_cart, "إدارة الطلبات", () {
@@ -111,5 +117,14 @@ class CustomDrawer extends StatelessWidget {
 
   void _handleLogout() {
     Get.offAllNamed(AppRoutes.login);
+  }
+
+  void _showCategoryManagement(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const CategoryManagementDialog(),
+    );
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:res_app/core/constants/app_colors.dart';
+import 'package:res_app/features/menu/logic/menu_controller.dart' as menu_logic;
+import 'package:res_app/features/menu/ui/add_meal_page.dart';
 import 'widgets/custom_drawer.dart';
 
 class HomePage extends StatefulWidget {
@@ -10,36 +13,28 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final menu_logic.MenuController menuController = Get.put(menu_logic.MenuController());
   bool _isRestaurantOpen = true;
   String _selectedFilter = 'الجديدة';
   
-  // منطق الإدارة (التعديل والحذف)
-  bool _isSelectionMode = false; 
-  String _currentMode = ""; // "edit" أو "delete"
-  List<int> _selectedItems = []; // تخزين العناصر المختارة
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundBottom,
       extendBodyBehindAppBar: true,
       drawer: const CustomDrawer(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Get.to(() => const AddMealPage()),
+        backgroundColor: AppColors.primaryBlue,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
       appBar: AppBar(
-        title: Text(_isSelectionMode ? "تحديد الوجبات لـ $_currentMode" : "لوحة التحكم", 
-          style: const TextStyle(color: Colors.white, fontSize: 18)),
+        title: const Text("لوحة التحكم", 
+          style: TextStyle(color: Colors.white, fontSize: 18)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
-        actions: _isSelectionMode ? [
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.redAccent),
-            onPressed: () => setState(() {
-              _isSelectionMode = false;
-              _selectedItems.clear();
-            }),
-          )
-        ] : null,
       ),
       body: Container(
         width: double.infinity,
@@ -63,10 +58,12 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 25),
                     _buildOrderFilterButtons(),
                     const SizedBox(height: 30),
+                    _buildCategoriesScrollbar(),
+                    const SizedBox(height: 20),
                     _buildMenuHeader(),
                     const SizedBox(height: 15),
-                    _buildMenuGrid(),
-                    const SizedBox(height: 100), // مساحة للأزرار في الأسفل
+                    _buildMealList(),
+                    const SizedBox(height: 80), 
                   ],
                 ),
               ),
@@ -74,8 +71,6 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
-      // أزرار التحكم مثبتة في الأسفل لسهولة الوصول
-      bottomSheet: _buildActionButtons(),
     );
   }
 
@@ -90,7 +85,7 @@ class _HomePageState extends State<HomePage> {
             Text("أهلاً بك مجدداً يا مدير", style: TextStyle(color: Colors.white54, fontSize: 14)),
           ],
         ),
-        if (!_isSelectionMode) Row(
+        Row(
           children: [
             Text(_isRestaurantOpen ? "مفتوح" : "مغلق", 
               style: TextStyle(color: _isRestaurantOpen ? Colors.greenAccent : Colors.redAccent, fontWeight: FontWeight.bold)),
@@ -129,178 +124,184 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildMenuHeader() {
-    return const Text("منيو المطعم", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold));
+  Widget _buildCategoriesScrollbar() {
+    return Obx(() {
+      if (menuController.isLoadingCategories.value) {
+        return const SizedBox(height: 40, child: Center(child: CircularProgressIndicator()));
+      }
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildCategoryItem("الكل", 0),
+            ...menuController.categories.map((cat) => _buildCategoryItem(cat.name, cat.id)),
+          ],
+        ),
+      );
+    });
   }
 
-  Widget _buildMenuGrid() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 9,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.7,
-      ),
-      itemBuilder: (context, index) {
-        bool isSelected = _selectedItems.contains(index);
-        return GestureDetector(
-          onTap: () {
-            if (_isSelectionMode) {
-              setState(() {
-                isSelected ? _selectedItems.remove(index) : _selectedItems.add(index);
-              });
-            }
-          },
-          child: Container(
+  Widget _buildCategoryItem(String name, int id) {
+    return Obx(() {
+      bool isSelected = menuController.selectedCategoryId.value == id;
+      return GestureDetector(
+        onTap: () => menuController.selectCategory(id),
+        child: Container(
+          margin: const EdgeInsets.only(left: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.accentPurple : AppColors.fieldBackground,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: isSelected ? Colors.white24 : Colors.transparent),
+          ),
+          child: Text(name, style: TextStyle(color: isSelected ? Colors.white : Colors.white60, fontSize: 13, fontWeight: FontWeight.bold)),
+        ),
+      );
+    });
+  }
+
+  Widget _buildMenuHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const Text("منيو المطعم", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Obx(() => Text("${menuController.meals.length} وجبة", style: const TextStyle(color: Colors.white54, fontSize: 12))),
+      ],
+    );
+  }
+
+  Widget _buildMealList() {
+    return Obx(() {
+      if (menuController.isLoadingMeals.value) {
+        return _buildShimmerList();
+      }
+      if (menuController.meals.isEmpty) {
+        return const Center(child: Padding(
+          padding: EdgeInsets.only(top: 50.0),
+          child: Text("لا يوجد وجبات حالياً", style: TextStyle(color: Colors.white54)),
+        ));
+      }
+      return ListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: menuController.meals.length,
+        itemBuilder: (context, index) {
+          final meal = menuController.meals[index];
+          return Container(
+            margin: const EdgeInsets.only(bottom: 15),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.fieldBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: isSelected ? AppColors.primaryBlue : Colors.white10, width: isSelected ? 2 : 1),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5)),
+              ],
             ),
-            child: Stack(
+            child: Row(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.05),
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                        ),
-                        child: const Icon(Icons.fastfood, color: Colors.white24, size: 30),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: Builder(builder: (context) {
+                    print('🔥 Attempting to load image URL: ${meal.imageUrl}');
+                    return Image.network(
+                      meal.imageUrl,
+                      width: 80, height: 80,
+                      fit: BoxFit.cover,
+                      headers: const {
+                        "Bypass-Tunnel-Reminder": "true",
+                        "User-Agent": "PostmanRuntime/7.36.0" 
+                      },
+                      errorBuilder: (context, error, stackTrace) => const SizedBox(
+                        width: 80, height: 80,
+                        child: Icon(Icons.broken_image, size: 40, color: Colors.grey),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(6.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    );
+                  }),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        meal.name,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(meal.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                      const SizedBox(height: 8),
+                      Row(
                         children: [
-                          Text("وجبة رقم $index", style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                          const Text("25.0 \$", style: TextStyle(color: AppColors.primaryBlue, fontSize: 10, fontWeight: FontWeight.bold)),
+                          Text("${meal.price} \$", style: const TextStyle(color: AppColors.primaryBlue, fontSize: 15, fontWeight: FontWeight.bold)),
+                          if (meal.discountPrice != null) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                "${meal.discountPrice} \$", 
+                                style: const TextStyle(color: Colors.white38, fontSize: 12, decoration: TextDecoration.lineThrough),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      height: 35,
+                      child: Transform.scale(
+                        scale: 0.8,
+                        child: Switch(
+                          value: meal.isAvailable,
+                          activeColor: Colors.greenAccent,
+                          onChanged: (val) => menuController.toggleAvailability(meal.id),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22),
+                          onPressed: () => menuController.deleteMeal(meal.id),
+                        ),
+                        const SizedBox(width: 12),
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.edit_outlined, color: Colors.white38, size: 22),
+                          onPressed: () => Get.to(() => AddMealPage(meal: meal)),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                if (_isSelectionMode)
-                  Positioned(
-                    top: 5, right: 5,
-                    child: Icon(
-                      isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: isSelected ? AppColors.primaryBlue : Colors.white38,
-                    ),
-                  ),
               ],
             ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
+    });
   }
 
-  Widget _buildActionButtons() {
-    return Container(
-      color: AppColors.backgroundBottom,
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      child: Row(
-        children: _isSelectionMode ? [
-          Expanded(
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: _currentMode == "حذف" ? Colors.redAccent : AppColors.primaryBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              onPressed: () {
-                // هنا يتم تنفيذ الحذف أو التعديل الفعلي
-                setState(() => _isSelectionMode = false);
-              },
-              child: Text("تأكيد $_currentMode (${_selectedItems.length})", style: const TextStyle(color: Colors.white)),
-            ),
-          ),
-        ] : [
-          _buildSingleAction("إضافة", Icons.add_circle_outline, Colors.greenAccent, _showAddMealSheet),
-          _buildSingleAction("تعديل", Icons.edit_note, Colors.orangeAccent, () {
-            setState(() { _isSelectionMode = true; _currentMode = "تعديل"; });
-          }),
-          _buildSingleAction("حذف", Icons.delete_outline, Colors.redAccent, () {
-            setState(() { _isSelectionMode = true; _currentMode = "حذف"; });
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSingleAction(String title, IconData icon, Color color, VoidCallback onTap) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 5),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: color.withOpacity(0.3)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 4),
-              Text(title, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showAddMealSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.backgroundBottom,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, top: 20, left: 20, right: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("إضافة وجبة جديدة", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            _buildDialogField("اسم الوجبة", Icons.restaurant),
-            const SizedBox(height: 15),
-            _buildDialogField("السعر", Icons.attach_money),
-            const SizedBox(height: 25),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
-                onPressed: () => Navigator.pop(context),
-                child: const Text("حفظ الوجبة", style: TextStyle(color: Colors.white)),
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDialogField(String hint, IconData icon) {
-    return TextField(
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white24),
-        prefixIcon: Icon(icon, color: AppColors.primaryBlue),
-        filled: true,
-        fillColor: AppColors.fieldBackground,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-      ),
+  Widget _buildShimmerList() {
+    return Column(
+      children: List.generate(3, (index) => Container(
+        height: 100,
+        margin: const EdgeInsets.only(bottom: 15),
+        decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), borderRadius: BorderRadius.circular(20)),
+      )),
     );
   }
 }

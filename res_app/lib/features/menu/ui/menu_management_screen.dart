@@ -31,13 +31,12 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       floatingActionButton: FloatingActionButton(
-      backgroundColor: AppColors.primaryBlue,
-      onPressed: () {
-      // هذا هو السطر الذي ينقلك لصفحة الإضافة
-      Navigator.pushNamed(context, AppRoutes.addEditOption);
-      },
-  child: const Icon(Icons.add, color: Colors.white),
-),
+        backgroundColor: AppColors.primaryBlue,
+        onPressed: () {
+          Navigator.pushNamed(context, AppRoutes.addEditOption);
+        },
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -62,8 +61,8 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
                       onTap: () => Navigator.pushNamed(context, AppRoutes.customization, arguments: meal.name),
                       leading: CircleAvatar(
                         backgroundColor: Colors.white10,
-                        backgroundImage: meal.imageUrl != null ? NetworkImage(meal.imageUrl!) : null,
-                        child: meal.imageUrl == null ? const Icon(Icons.fastfood, color: AppColors.primaryBlue) : null,
+                        backgroundImage: meal.imageUrl.isNotEmpty ? NetworkImage(meal.imageUrl) : null,
+                        child: meal.imageUrl.isEmpty ? const Icon(Icons.fastfood, color: AppColors.primaryBlue) : null,
                       ),
                       title: Text(meal.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                       subtitle: Text("${meal.price} USD", style: const TextStyle(color: Colors.greenAccent)),
@@ -76,6 +75,9 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
                   );
                 },
               );
+            }
+            if (state is MenuError) {
+              return Center(child: Text(state.message, style: const TextStyle(color: Colors.redAccent)));
             }
             return const Center(child: Text("لا توجد وجبات حالياً", style: TextStyle(color: Colors.white60)));
           },

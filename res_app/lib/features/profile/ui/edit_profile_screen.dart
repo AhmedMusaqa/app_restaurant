@@ -1,5 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:res_app/core/constants/app_colors.dart';
+import 'package:res_app/features/profile/contrller/profile_controller.dart';
 import '../data/models/user_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -16,6 +20,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
+  late TextEditingController _restaurantNameController;
+  
+  final ProfileController _controller = Get.find<ProfileController>();
 
   @override
   void initState() {
@@ -23,7 +30,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _nameController = TextEditingController(text: widget.user.name);
     _emailController = TextEditingController(text: widget.user.email);
     _phoneController = TextEditingController(text: widget.user.phone);
+    _restaurantNameController = TextEditingController(text: widget.user.restaurantName);
   }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _restaurantNameController.dispose();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -50,15 +68,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             key: _formKey,
             child: Column(
               children: [
-                _buildImagePicker(),
+                Obx(() => _buildImagePicker()),
                 const SizedBox(height: 40),
-                _buildTextField(_nameController, 'Restaurant Name', Icons.store),
+                _buildTextField(_nameController, 'Personal Name', Icons.person),
+                const SizedBox(height: 20),
+                _buildTextField(_restaurantNameController, 'Restaurant Name', Icons.store),
                 const SizedBox(height: 20),
                 _buildTextField(_emailController, 'Email Address', Icons.email, isEmail: true),
                 const SizedBox(height: 20),
                 _buildTextField(_phoneController, 'Phone Number', Icons.phone, isPhone: true),
                 const SizedBox(height: 40),
-                _buildSaveButton(),
+                Obx(() => _controller.isUpdating.value 
+                  ? const CircularProgressIndicator(color: AppColors.primaryBlue)
+                  : _buildSaveButton()
+                ),
               ],
             ),
           ),
@@ -70,11 +93,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildImagePicker() {
     return Stack(
       children: [
-        CircleAvatar(
-          radius: 60,
-          backgroundColor: AppColors.fieldBackground,
-          backgroundImage: widget.user.profileImage != null ? NetworkImage(widget.user.profileImage!) : null,
-          child: widget.user.profileImage == null ? const Icon(Icons.person, size: 60, color: Colors.white24) : null,
+        GestureDetector(
+          onTap: () => _controller.pickImage(),
+          child: CircleAvatar(
+            radius: 60,
+            backgroundColor: AppColors.fieldBackground,
+            backgroundImage: _controller.pickedImage.value != null 
+                ? FileImage(_controller.pickedImage.value!) 
+                : (widget.user.logoUrl != null ? NetworkImage(widget.user.logoUrl!) as ImageProvider : null),
+            child: (_controller.pickedImage.value == null && widget.user.logoUrl == null) 
+                ? const Icon(Icons.person, size: 60, color: Colors.white24) 
+                : null,
+          ),
         ),
         Positioned(
           bottom: 0,
@@ -84,7 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             radius: 18,
             child: IconButton(
               icon: const Icon(Icons.camera_alt, size: 18, color: Colors.white),
-              onPressed: () {},
+              onPressed: () => _controller.pickImage(),
             ),
           ),
         ),
@@ -120,8 +150,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         onPressed: () {
           if (_formKey.currentState!.validate()) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes Saved!')));
-            Navigator.pop(context);
+            _controller.updateProfile(
+              name: _nameController.text,
+              email: _emailController.text,
+              phone: _phoneController.text,
+              restaurantName: _restaurantNameController.text,
+              logoFile: _controller.pickedImage.value,
+            );
           }
         },
         child: const Text('Save Changes', style: TextStyle(color: Colors.white, fontSize: 16)),
